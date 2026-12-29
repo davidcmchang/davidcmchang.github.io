@@ -43,36 +43,45 @@ document.addEventListener('DOMContentLoaded', () => {
   const navMenu = document.getElementById('navMenu');
   const navLinks = document.querySelectorAll('.nav-link');
 
-  hamburger.addEventListener('click', () => {
-    hamburger.classList.toggle('active');
-    navMenu.classList.toggle('active');
-  });
-
-  // Close menu when clicking link
-  navLinks.forEach(link => {
-    link.addEventListener('click', () => {
-      hamburger.classList.remove('active');
-      navMenu.classList.remove('active');
+  if (hamburger && navMenu) {
+    hamburger.addEventListener('click', () => {
+      const expanded = hamburger.classList.toggle('active');
+      navMenu.classList.toggle('active');
+      hamburger.setAttribute('aria-expanded', String(expanded));
     });
-  });
 
-  // 3. Active Nav Link on Scroll
-  const sections = document.querySelectorAll('section[id]');
-  window.addEventListener('scroll', () => {
-    let scrollY = window.pageYOffset;
-    
-    sections.forEach(current => {
-      const sectionHeight = current.offsetHeight;
-      const sectionTop = current.offsetTop - 100;
-      const sectionId = current.getAttribute('id');
-      
-      if (scrollY > sectionTop && scrollY <= sectionTop + sectionHeight) {
-        document.querySelector('.nav-menu a[href*=' + sectionId + ']')?.classList.add('active');
-      } else {
-        document.querySelector('.nav-menu a[href*=' + sectionId + ']')?.classList.remove('active');
-      }
+    // Close menu when clicking link
+    navLinks.forEach(link => {
+      link.addEventListener('click', () => {
+        hamburger.classList.remove('active');
+        navMenu.classList.remove('active');
+        hamburger.setAttribute('aria-expanded', 'false');
+      });
     });
-  });
+  }
+
+  // 3. Active Nav Link on Scroll (only for same-page hash navigation)
+  const hashNavLinks = Array.from(navLinks).filter(link => link.getAttribute('href')?.startsWith('#'));
+  if (hashNavLinks.length > 0) {
+    const sections = document.querySelectorAll('section[id]');
+    window.addEventListener('scroll', () => {
+      let scrollY = window.pageYOffset;
+
+      sections.forEach(current => {
+        const sectionHeight = current.offsetHeight;
+        const sectionTop = current.offsetTop - 100;
+        const sectionId = current.getAttribute('id');
+        const targetLink = document.querySelector('.nav-menu a[href="#' + sectionId + '"]');
+        if (!targetLink) return;
+
+        if (scrollY > sectionTop && scrollY <= sectionTop + sectionHeight) {
+          targetLink.classList.add('active');
+        } else {
+          targetLink.classList.remove('active');
+        }
+      });
+    });
+  }
 
   // 4. Resource Tab Switch Logic
   const tabButtons = document.querySelectorAll('.tab-btn');
